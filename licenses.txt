@@ -1,0 +1,44 @@
+Лицензии музыки и звуков — Morngard
+========================================
+
+Все треки взяты с OpenGameArt.org с фильтром лицензии CC0 (общественное достояние).
+Разрешено любое использование, включая коммерческое, без указания автора.
+Источник: https://opengameart.org/
+
+Список треков и ссылки на их страницы (заполнить):
+
+1. music/brute_force_loop.mp3
+   Страница: [https://opengameart.org/content/brute-force]
+   Лицензия: CC0
+
+2. music/swish_2.wav
+   Страница: [https://opengameart.org/content/battle-sound-effects]
+   Лицензия: CC0
+
+3. music/swish_4.wav
+   Страница: [https://opengameart.org/content/battle-sound-effects]
+   Лицензия: CC0
+
+4. music/footstep.ogg
+   Страница: [https://opengameart.org/content/footsteps-0]
+   Лицензия: CC0
+
+5. music/hit06.mp3
+   Страница: [https://opengameart.org/content/37-hitspunches]
+   Лицензия: CC0
+
+6. music/random_battle.mp3
+   Страница: [https://opengameart.org/content/random-battle]
+   Лицензия: CC0
+
+7. music/bards_tale_loop.wav
+   Страница: [https://opengameart.org/content/medieval-the-bards-tale]
+   Лицензия: CC0
+
+8. music/lament_of_the_war.mp3
+   Страница: [https://opengameart.org/content/laments-of-the-war]
+   Лицензия: CC0
+
+Картинки (фоны сцен и иконки): созданы автором игры.
+Шрифты: системные, сторонних не используется.
+SDK Яндекс Игр: официальный компонент платформы.
