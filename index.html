@@ -1423,7 +1423,7 @@ if (scene.soloText && scene.squadText) {
 <div id="lock-minigame" style="display: none; position: fixed; inset: 0; justify-content: center; align-items: center; background: rgba(0, 0, 0, 0.95); z-index: 1000; flex-direction: column; gap: 14px; padding: 12px; box-sizing: border-box;">
   <div class="lock-game-panel" style="width: 280px; background: #1a120a; border: 2px solid #8b7355; padding: 14px; border-radius: 8px; text-align: center; color: #f0e8d5; box-sizing: border-box;">
     <h3 style="margin: 0 0 8px 0; font-size: 1.3rem; text-transform: uppercase; letter-spacing: 2px;">Взлом замка</h3>
-    <p style="margin: 0 0 14px 0; line-height: 1.5; font-size: 0.9rem;">Крутите лимб и следите за натяжением: если замок поддаётся — вы на верном пути.</p>
+    <p style="margin: 0 0 14px 0; line-height: 1.5; font-size: 0.9rem;">Крутите лимб и удерживайте его в нужной зоне — как только шкала дойдёт до 100%, замок откроется.</p>
 
     <div style="position: relative; width: 230px; height: 230px; margin: 0 auto; background: url('icons/lock_bg.png') center / cover no-repeat; border: 2px solid #8b7355; border-radius: 8px; box-shadow: inset 0 0 20px rgba(0,0,0,0.55);">
       <div style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 170px; height: 170px; border-radius: 50%; overflow: hidden; border: 3px solid #5c422e; box-shadow: 0 0 10px rgba(0,0,0,0.8); background: rgba(0,0,0,0.18);">
@@ -1434,9 +1434,9 @@ if (scene.soloText && scene.squadText) {
       </div>
     </div>
 
-    <div style="margin-top: 12px; font-weight: bold; font-size: 0.85rem;">Напряжение отмычки: <span id="stress-val" style="color: #ffaa00;">0%</span></div>
+    <div style="margin-top: 12px; font-weight: bold; font-size: 0.85rem;">Прогресс взлома: <span id="progress-val" style="color: #7ddb7d;">0%</span></div>
     <div style="width: 100%; height: 12px; background: #33281e; border-radius: 6px; overflow: hidden; margin-top: 4px;">
-      <div id="stress-bar" style="height: 100%; width: 0%; background: linear-gradient(90deg, #ff4444, #ffaa00); border-radius: 6px;"></div>
+      <div id="progress-bar" style="height: 100%; width: 0%; background: linear-gradient(90deg, #4a7a3a, #7ddb7d); border-radius: 6px;"></div>
     </div>
 
     <div style="display: flex; gap: 10px; margin-top: 14px;">
@@ -1454,7 +1454,7 @@ if (scene.soloText && scene.squadText) {
   // 'gold' — сундук в пещере (50 золотых),
   // 'longsword' — ящик в зале с награбленным (длинный меч).
   let currentRotation = 0;
-  let stress = 0;
+  let pickProgress = 0;
   let lockTargetStart = 45;
   let lockTargetEnd = 60;
   let isLocked = true;
@@ -1475,19 +1475,16 @@ if (scene.soloText && scene.squadText) {
     const inTargetZone = currentRotation >= lockTargetStart && currentRotation <= lockTargetEnd;
 
     if (inTargetZone) {
-      stress = Math.max(0, stress - 5);
+      pickProgress = Math.min(100, pickProgress + 8);  // в зоне — прогресс растёт
     } else {
-      stress += 8;
+      pickProgress = Math.max(0, pickProgress - 5);    // вне зоны — откатывается
     }
 
-    stress = Math.min(100, Math.max(0, stress));
+    document.getElementById('progress-val').innerText = pickProgress + '%';
+    document.getElementById('progress-bar').style.width = pickProgress + '%';
 
-    document.getElementById('stress-val').innerText = stress + '%';
-    document.getElementById('stress-bar').style.width = stress + '%';
-
-    // Отмычка не ломается: при максимуме натяжения замок просто сопротивляется.
-    // Победа: напряжение 0 и лимб в зоне
-    if (stress === 0 && inTargetZone && isLocked) {
+    // Победа: шкала заполнена до 100% — замок открыт
+    if (pickProgress >= 100 && isLocked) {
       isLocked = false;
       MG.sfx('unlock');
       setTimeout(() => {
@@ -1504,12 +1501,12 @@ if (scene.soloText && scene.squadText) {
   // Подготовка оверлея взлома: сброс лимба, напряжения и показ панели
   function resetLockMinigame() {
     currentRotation = 0;
-    stress = 0;
+    pickProgress = 0;
     isLocked = true;
     const dialInner = document.getElementById('dial-inner');
     dialInner.style.transform = 'rotate(0deg)';
-    document.getElementById('stress-val').innerText = '0%';
-    document.getElementById('stress-bar').style.width = '0%';
+    document.getElementById('progress-val').innerText = '0%';
+    document.getElementById('progress-bar').style.width = '0%';
     document.getElementById('lock-minigame').style.display = 'flex';
   }
 
@@ -4389,12 +4386,13 @@ if (scene.soloText && scene.squadText) {
   // ===== ЗВУКОВАЯ СИСТЕМА =====
   // Треки: зацикленный фон всей игры, боевые темы, тема диалога с главарём.
   // Громкости заданы в процентах (0-100), переходы — с плавным затуханием.
+  // Музыка снижена вдвое по сравнению с изначальной версией.
   (function () {
     const TRACKS = {
-      base:   { src: 'music/bards_tale_loop.wav',              vol: 50, loop: true  },
-      battle: { src: 'music/brute_force_loop.mp3',                 vol: 50, loop: true  },
-      boss:   { src: 'music/random_battle.mp3',                    vol: 50, loop: true  },
-      lament: { src: 'music/lament_of_the_war.mp3',  vol: 75, loop: false }
+      base:   { src: 'music/bards_tale_loop.wav',              vol: 25, loop: true  },
+      battle: { src: 'music/brute_force_loop.mp3',                 vol: 25, loop: true  },
+      boss:   { src: 'music/random_battle.mp3',                    vol: 25, loop: true  },
+      lament: { src: 'music/lament_of_the_war.mp3',  vol: 37.5, loop: false }
     };
     const SFX = {
       hit:    { src: 'music/swish_4.wav',     vol: 100 },
@@ -4423,6 +4421,54 @@ if (scene.soloText && scene.squadText) {
     const fades = {};  // активные интервалы затухания/нарастания
     const gains = {};  // целевая громкость каждого трека
 
+    // Планшеты (iPad/iPhone) игнорируют свойство .volume у аудио —
+    // звук всегда играет на полную. Обход: направляем трек через
+    // Web Audio GainNode, там громкость работает на всех платформах.
+    const isIOSLike = (function () {
+      const ua = navigator.userAgent || '';
+      if (/iP(hone|ad|od)/.test(ua)) return true;
+      return (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    })();
+    let audioCtx = null;
+    const mediaGains = {};  // GainNode для треков, где .volume не работает
+
+    function ensureCtx() {
+      if (audioCtx) return audioCtx;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      try { audioCtx = new AC(); } catch (e) { audioCtx = null; }
+      return audioCtx;
+    }
+
+    function getVol(name, el) {
+      return mediaGains[name] ? mediaGains[name].gain.value : el.volume;
+    }
+
+    function setVol(name, el, v) {
+      v = Math.max(0, Math.min(1, v));
+      if (mediaGains[name]) {
+        mediaGains[name].gain.value = v;
+        el.volume = 1;
+        return;
+      }
+      if (isIOSLike) {
+        const ctx = ensureCtx();
+        if (ctx) {
+          if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
+          try {
+            const srcNode = ctx.createMediaElementSource(el);
+            const g = ctx.createGain();
+            srcNode.connect(g); g.connect(ctx.destination);
+            mediaGains[name] = g;
+            g.gain.value = v;
+            el.volume = 1;
+            return;
+          } catch (e) {}
+        }
+      }
+      el.volume = v;
+    }
+
     function pct(v) { return Math.max(0, Math.min(1, v / 100)); }
     function stopFade(name) { if (fades[name]) { clearInterval(fades[name]); fades[name] = null; } }
 
@@ -4442,15 +4488,15 @@ if (scene.soloText && scene.squadText) {
       if (cur && els[cur]) {
         stopFade(cur);
         const oldEl = els[cur], oldName = cur;
-        const step = oldEl.volume / 12;
+        const step = getVol(oldName, oldEl) / 12;
         if (step > 0) {
           fades[cur] = setInterval(function () {
-            const v = oldEl.volume - step;
+            const v = getVol(oldName, oldEl) - step;
             if (v <= 0.001) {
               clearInterval(fades[oldName]); fades[oldName] = null;
               oldEl.pause(); oldEl.currentTime = 0;
-              oldEl.volume = gains[oldName] != null ? gains[oldName] : pct(TRACKS[oldName].vol);
-            } else { oldEl.volume = v; }
+              setVol(oldName, oldEl, gains[oldName] != null ? gains[oldName] : pct(TRACKS[oldName].vol));
+            } else { setVol(oldName, oldEl, v); }
           }, 60);
         } else {
           oldEl.pause(); oldEl.currentTime = 0;
@@ -4466,15 +4512,15 @@ if (scene.soloText && scene.squadText) {
       }
       const el = els[name];
       stopFade(name);
-      el.volume = 0;
+      setVol(name, el, 0);
       try {
         el.play().then(function () {
           const stepUp = pct(t.vol) / 12;
           fades[name] = setInterval(function () {
             if (el.paused) { clearInterval(fades[name]); fades[name] = null; return; }
-            const v = el.volume + stepUp;
-            if (v >= pct(t.vol)) { el.volume = pct(t.vol); clearInterval(fades[name]); fades[name] = null; }
-            else { el.volume = v; }
+            const v = getVol(name, el) + stepUp;
+            if (v >= pct(t.vol)) { setVol(name, el, pct(t.vol)); clearInterval(fades[name]); fades[name] = null; }
+            else { setVol(name, el, v); }
           }, 60);
         }).catch(function () {});
       } catch (e) {}
@@ -4485,14 +4531,14 @@ if (scene.soloText && scene.squadText) {
       if (!cur || !els[cur]) return;
       stopFade(cur);
       const el = els[cur];
-      const step = el.volume / 12;
+      const step = getVol(cur, el) / 12;
       if (step > 0) {
         fades[cur] = setInterval(function () {
-          const v = el.volume - step;
+          const v = getVol(cur, el) - step;
           if (v <= 0.001) {
             clearInterval(fades[cur]); fades[cur] = null;
-            el.pause(); el.currentTime = 0; el.volume = gains[cur];
-          } else { el.volume = v; }
+            el.pause(); el.currentTime = 0; setVol(cur, el, gains[cur]);
+          } else { setVol(cur, el, v); }
         }, 60);
       } else {
         el.pause(); el.currentTime = 0;
